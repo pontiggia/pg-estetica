@@ -40,7 +40,7 @@ ${serviceLines(data.corporal)}
 
 ## Sobre ${SITE.owner}
 
-Se dedica profesionalmente a la estética y al cuidado integral de la piel desde 2012. Realizó cursos de actualización en la Asociación Argentina de Dermatología y capacitaciones intensivas en el Hospital Ramos Mejía de Buenos Aires. Fue docente del curso de Cosmetología de Prodermic. Actualmente cursa Dermatocosmiatría en la Academia Iberoamericana, con aval de la Universidad de Buenos Aires.
+Es dermatocosmiatra y se dedica profesionalmente a la estética y al cuidado integral de la piel desde 2012. Realizó cursos de actualización en la Asociación Argentina de Dermatología y capacitaciones intensivas en el Hospital Ramos Mejía de Buenos Aires. Fue docente del curso de Cosmetología de Prodermic. Completó su formación en Dermatocosmiatría en la Academia Iberoamericana y aprobó el examen final con una calificación de 9.
 
 ## Preguntas frecuentes
 

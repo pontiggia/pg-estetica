@@ -253,8 +253,8 @@ export default async function HomePage() {
           <p className="eyebrow">Sobre mí</p>
           <h2>Experiencia, formación y dedicación en cada sesión.</h2>
           <p>
-            Soy Paula Guerendiain y desde 2012 me dedico profesionalmente a la
-            estética y al cuidado integral de la piel.
+            Soy Paula Guerendiain, dermatocosmiatra. Desde 2012 me dedico
+            profesionalmente a la estética y al cuidado integral de la piel.
           </p>
           <p>
             A lo largo de estos años construí mi experiencia combinando la
@@ -269,10 +269,10 @@ export default async function HomePage() {
             nuevas profesionales.
           </p>
           <p>
-            Actualmente curso Dermatocosmiatría en la Academia Iberoamericana,
-            con aval de la Universidad de Buenos Aires. Continúo capacitándome
-            para ofrecer una estética responsable, personalizada y en
-            permanente evolución.
+            Completé mi formación en Dermatocosmiatría en la Academia
+            Iberoamericana y aprobé el examen final con una calificación de 9.
+            Continúo capacitándome para ofrecer una estética responsable,
+            personalizada y en permanente evolución.
           </p>
           <p>
             Mi objetivo es que cada persona que llegue a mi espacio se sienta
