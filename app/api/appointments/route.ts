@@ -10,13 +10,35 @@ import {
   type SlotStatus,
 } from "@/lib/availability"
 import { loadDaySchedules } from "@/lib/availability-server"
+import { recordNotification } from "@/lib/notifications-server"
 import { notifyNewAppointment } from "@/lib/whatsapp"
-import { NextRequest, NextResponse } from "next/server"
+import { after, NextRequest, NextResponse } from "next/server"
 
 const UNAVAILABLE_SLOT_ERRORS: Record<Exclude<SlotStatus, "available">, string> = {
   closed: "Este horario no está disponible para reservas",
   blocked: "Este horario está bloqueado",
   booked: "Este horario ya está reservado",
+}
+
+interface BookedTreatmentRow {
+  list_price: number | null
+  unit_price: number | null
+  promotion: { id: string; title: string } | null
+  treatment: { id: string; name: string } | null
+}
+
+// appointment_treatments rows -> the treatments of an appointment, each with
+// the price and promo it was booked with
+function flattenBookedTreatments(rows: unknown) {
+  return ((rows ?? []) as BookedTreatmentRow[])
+    .filter((row) => row.treatment)
+    .map((row) => ({
+      id: row.treatment!.id,
+      name: row.treatment!.name,
+      list_price: row.list_price,
+      unit_price: row.unit_price,
+      promotion: row.promotion,
+    }))
 }
 
 // Supabase returns at most "max rows" (1000 by default) rows per request, so
@@ -42,6 +64,8 @@ export async function GET(request: NextRequest) {
       *,
       client:profiles!appointments_client_id_fkey(id, full_name, email, phone),
       treatments:appointment_treatments(
+        list_price, unit_price,
+        promotion:promotions(id, title),
         treatment:treatments(id, name)
       )
     `,
@@ -72,7 +96,7 @@ export async function GET(request: NextRequest) {
   // Flatten the nested treatments structure
   const formatted = data.map((apt) => ({
     ...apt,
-    treatments: apt.treatments?.map((at: { treatment: { id: string; name: string } }) => at.treatment) ?? [],
+    treatments: flattenBookedTreatments(apt.treatments),
   }))
 
   return NextResponse.json(formatted)
@@ -116,6 +140,28 @@ export async function POST(request: Request) {
     }
   }
 
+  // Only treatments that exist; patients can only book the ones on offer
+  const treatmentIds = [...new Set(treatment_ids as unknown[])]
+  if (!treatmentIds.every((id) => typeof id === "string")) {
+    return NextResponse.json({ error: "Tratamiento inválido" }, { status: 400 })
+  }
+  const { data: chosen, error: chosenError } = await supabase
+    .from("treatments")
+    .select("id, is_active")
+    .in("id", treatmentIds as string[])
+  if (chosenError) {
+    return NextResponse.json({ error: chosenError.message }, { status: 500 })
+  }
+  if (
+    chosen.length !== treatmentIds.length ||
+    (!isAdmin && chosen.some((t) => !t.is_active))
+  ) {
+    return NextResponse.json(
+      { error: "Uno de los tratamientos ya no está disponible. Volvé a elegir." },
+      { status: 400 },
+    )
+  }
+
   // The page the user booked from may be stale, so check the slot again here
   // against the schedule, the blocks and every confirmed appointment.
   let schedules
@@ -157,7 +203,7 @@ export async function POST(request: Request) {
   }
 
   // Link treatments
-  const treatmentLinks = treatment_ids.map((tid: string) => ({
+  const treatmentLinks = (treatmentIds as string[]).map((tid) => ({
     appointment_id: appointment.id,
     treatment_id: tid,
   }))
@@ -180,36 +226,47 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: linkError.message }, { status: 500 })
   }
 
-  // WhatsApp notification (fire-and-forget)
-  console.log("[WhatsApp] Fetching appointment details for:", appointment.id)
+  // The prices and promo the booking ended up with (the database sets them)
   const { data: details, error: detailsError } = await supabase
     .from("appointments")
     .select(`
       date, start_time,
       client:profiles!appointments_client_id_fkey(full_name, phone),
-      treatments:appointment_treatments(treatment:treatments(name))
+      treatments:appointment_treatments(
+        list_price, unit_price,
+        promotion:promotions(id, title),
+        treatment:treatments(id, name)
+      )
     `)
     .eq("id", appointment.id)
     .single()
 
   if (detailsError) {
-    console.error("[WhatsApp] Details query failed:", detailsError.message)
+    console.error("[Appointments] Details query failed:", detailsError.message)
   }
 
+  const booked = flattenBookedTreatments(details?.treatments)
+
+  // Notify Paula once the response is on its way. `after` keeps the function
+  // alive until the message is sent; without it the platform may stop the
+  // function first and the notice is lost.
   if (details?.client) {
     const client = details.client as unknown as { full_name: string; phone: string | null }
-    const treatments = (details.treatments as unknown as Array<{ treatment: { name: string } }>)
-      ?.map((at) => at.treatment.name)
-      .join(", ") || "—"
-    const phone = (client.phone || "").replace(/[^0-9]/g, "")
-    notifyNewAppointment({
-      clientName: client.full_name,
-      date: details.date,
-      time: details.start_time,
-      treatments,
-      clientPhone: phone,
+    const treatments =
+      booked
+        .map((t) => (t.promotion ? `${t.name} (${t.promotion.title})` : t.name))
+        .join(", ") || "—"
+    after(async () => {
+      const result = await notifyNewAppointment({
+        clientName: client.full_name,
+        date: details.date,
+        time: details.start_time,
+        treatments,
+        clientPhone: (client.phone || "").replace(/[^0-9]/g, "") || "—",
+      })
+      await recordNotification(supabase, appointment.id, "new_appointment", result)
     })
   }
 
-  return NextResponse.json(appointment, { status: 201 })
+  return NextResponse.json({ ...appointment, treatments: booked }, { status: 201 })
 }

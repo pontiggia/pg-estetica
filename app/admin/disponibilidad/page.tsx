@@ -71,7 +71,7 @@ function TimePicker({
       value={normalised}
       onChange={(e) => onChange(e.target.value)}
       aria-label={label}
-      className="appearance-none rounded-lg border bg-card px-3 py-2 pr-8 font-mono text-sm font-medium text-foreground shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-ring cursor-pointer hover:bg-muted/50"
+      className="appearance-none rounded-lg border bg-card px-3 py-2 pr-8 font-mono text-sm font-medium text-foreground shadow-xs transition-colors focus:outline-hidden focus:ring-2 focus:ring-ring cursor-pointer hover:bg-muted/50"
       style={{
         backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`,
         backgroundRepeat: 'no-repeat',
@@ -305,7 +305,7 @@ export default function DisponibilidadPage() {
             {sortedAvailability.map((a) => (
               <div
                 key={a.id}
-                className="flex flex-wrap items-center gap-4 rounded-lg border bg-card px-4 py-3 shadow-sm"
+                className="flex flex-wrap items-center gap-4 rounded-lg border bg-card px-4 py-3 shadow-xs"
               >
                 <div className="flex w-32 items-center gap-3">
                   <Switch
@@ -357,7 +357,7 @@ export default function DisponibilidadPage() {
           </div>
 
           {groupedOverrides.length === 0 ? (
-            <div className="rounded-lg border bg-card p-8 text-center shadow-sm">
+            <div className="rounded-lg border bg-card p-8 text-center shadow-xs">
               <p className="text-sm text-muted-foreground">
                 No hay excepciones configuradas.
               </p>
@@ -371,7 +371,7 @@ export default function DisponibilidadPage() {
                   return (
                     <div
                       key={group.ids.join('-')}
-                      className="flex items-start justify-between rounded-lg border border-primary/20 bg-primary/5 px-4 py-3 shadow-sm"
+                      className="flex items-start justify-between rounded-lg border border-primary/20 bg-primary/5 px-4 py-3 shadow-xs"
                     >
                       <div className="flex items-start gap-3">
                         <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10">
@@ -412,7 +412,7 @@ export default function DisponibilidadPage() {
                 return (
                   <div
                     key={group.ids[0]}
-                    className="flex items-start justify-between rounded-lg border bg-card px-4 py-3 shadow-sm"
+                    className="flex items-start justify-between rounded-lg border bg-card px-4 py-3 shadow-xs"
                   >
                     <div className="flex items-start gap-3">
                       <div
@@ -560,7 +560,7 @@ export default function DisponibilidadPage() {
                     type="date"
                     value={vacationStart}
                     onChange={(e) => setVacationStart(e.target.value)}
-                    className="w-full rounded-lg border bg-card px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="w-full rounded-lg border bg-card px-3 py-2 text-sm text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"
                   />
                 </div>
                 <div>
@@ -572,7 +572,7 @@ export default function DisponibilidadPage() {
                     value={vacationEnd}
                     min={vacationStart || undefined}
                     onChange={(e) => setVacationEnd(e.target.value)}
-                    className="w-full rounded-lg border bg-card px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="w-full rounded-lg border bg-card px-3 py-2 text-sm text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"
                   />
                 </div>
                 {vacationDayCount > 0 && (
@@ -608,7 +608,7 @@ export default function DisponibilidadPage() {
                     setOverrideDate(e.target.value);
                     setSelectedSlots([]);
                   }}
-                  className="w-full rounded-lg border bg-card px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full rounded-lg border bg-card px-3 py-2 text-sm text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"
                 />
               </div>
             )}
@@ -626,7 +626,7 @@ export default function DisponibilidadPage() {
                     ? 'Ej: Vacaciones de verano'
                     : 'Ej: Feriado, Turno personal'
                 }
-                className="w-full rounded-lg border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                className="w-full rounded-lg border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"
               />
             </div>
 

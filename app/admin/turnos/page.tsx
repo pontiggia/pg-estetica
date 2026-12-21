@@ -68,7 +68,7 @@ export default function TurnosPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar por cliente..."
-              className="w-full rounded-lg border bg-card py-2 pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className="w-full rounded-lg border bg-card py-2 pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"
             />
           </div>
           <div className="flex gap-1 rounded-lg border bg-card p-1">
@@ -94,7 +94,7 @@ export default function TurnosPage() {
         </p>
 
         {filtered.length === 0 ? (
-          <div className="rounded-lg border bg-card p-12 text-center shadow-sm">
+          <div className="rounded-lg border bg-card p-12 text-center shadow-xs">
             <p className="text-sm text-muted-foreground">No se encontraron turnos.</p>
           </div>
         ) : (

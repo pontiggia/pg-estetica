@@ -3,8 +3,10 @@
 import { useMemo } from "react"
 import { format, parseISO, startOfWeek, endOfWeek, isWithinInterval } from "date-fns"
 import { es } from "date-fns/locale"
-import { CalendarDays, Users, Clock, TrendingUp, Loader2 } from "lucide-react"
+import { CalendarDays, Users, Clock, TrendingUp } from "lucide-react"
 import { AdminLayout } from "@/components/admin-layout"
+import { PageLoading } from "@/components/admin/page-parts"
+import { WhatsAppNoticeWarning } from "@/components/admin/whatsapp-notice-warning"
 import { AppointmentCard } from "@/components/booking/appointment-card"
 import { useAppointments, useClients } from "@/hooks/use-api"
 
@@ -18,12 +20,12 @@ function StatCard({
   icon: React.ComponentType<{ className?: string }>
 }) {
   return (
-    <div className="flex items-center gap-4 rounded-lg border bg-card p-4 shadow-sm">
-      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-        <Icon className="h-5 w-5 text-primary" />
+    <div className="flex items-center gap-4 rounded-lg border bg-card p-4">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-pale">
+        <Icon className="h-5 w-5 text-blue-text" />
       </div>
-      <div>
-        <p className="text-2xl font-semibold text-foreground">{value}</p>
+      <div className="min-w-0">
+        <p className="font-serif text-2xl leading-tight text-foreground">{value}</p>
         <p className="text-sm text-muted-foreground">{label}</p>
       </div>
     </div>
@@ -81,18 +83,18 @@ export default function AdminDashboard() {
   if (loading) {
     return (
       <AdminLayout>
-        <div className="flex items-center justify-center py-16">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        </div>
+        <PageLoading />
       </AdminLayout>
     )
   }
 
   return (
     <AdminLayout>
-      <div className="space-y-6">
+      <div className="space-y-8">
+        <WhatsAppNoticeWarning />
+
         {/* Stats */}
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           <StatCard label="Turnos hoy" value={stats.today} icon={CalendarDays} />
           <StatCard label="Esta semana" value={stats.week} icon={Clock} />
           <StatCard label="Clientes" value={stats.clients} icon={Users} />
@@ -101,14 +103,12 @@ export default function AdminDashboard() {
 
         {/* Today's appointments */}
         <section>
-          <h2 className="mb-3 font-serif text-lg text-foreground">
-            Turnos de hoy
-            <span className="ml-2 text-sm font-normal capitalize text-muted-foreground">
-              {format(today, "EEEE d 'de' MMMM", { locale: es })}
-            </span>
-          </h2>
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h2 className="font-serif text-xl text-foreground">Turnos de hoy</h2>
+            <p className="eyebrow">{format(today, "EEEE d 'de' MMMM", { locale: es })}</p>
+          </div>
           {upcomingToday.length === 0 ? (
-            <div className="rounded-lg border bg-card p-8 text-center shadow-sm">
+            <div className="rounded-lg border bg-card p-8 text-center">
               <p className="text-sm text-muted-foreground">No hay turnos para hoy.</p>
             </div>
           ) : (
@@ -122,10 +122,10 @@ export default function AdminDashboard() {
 
         {/* Upcoming */}
         <section>
-          <h2 className="mb-3 font-serif text-lg text-foreground">Proximos turnos</h2>
+          <h2 className="mb-3 font-serif text-xl text-foreground">Próximos turnos</h2>
           {upcomingNext.length === 0 ? (
-            <div className="rounded-lg border bg-card p-8 text-center shadow-sm">
-              <p className="text-sm text-muted-foreground">No hay turnos proximos.</p>
+            <div className="rounded-lg border bg-card p-8 text-center">
+              <p className="text-sm text-muted-foreground">No hay turnos próximos.</p>
             </div>
           ) : (
             <div className="space-y-3">
