@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server"
+import { recordNotification } from "@/lib/notifications-server"
 import { notifyCancelledAppointment } from "@/lib/whatsapp"
-import { NextResponse } from "next/server"
+import { after, NextResponse } from "next/server"
 
 // GET /api/appointments/:id - Get single appointment with details
 export async function GET(
@@ -16,6 +17,8 @@ export async function GET(
       *,
       client:profiles!appointments_client_id_fkey(id, full_name, email, phone),
       treatments:appointment_treatments(
+        list_price, unit_price,
+        promotion:promotions(id, title),
         treatment:treatments(id, name)
       )
     `)
@@ -24,9 +27,23 @@ export async function GET(
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
+  type Row = {
+    list_price: number | null
+    unit_price: number | null
+    promotion: { id: string; title: string } | null
+    treatment: { id: string; name: string } | null
+  }
   const formatted = {
     ...data,
-    treatments: data.treatments?.map((at: { treatment: { id: string; name: string } }) => at.treatment) ?? [],
+    treatments: ((data.treatments ?? []) as unknown as Row[])
+      .filter((row) => row.treatment)
+      .map((row) => ({
+        id: row.treatment!.id,
+        name: row.treatment!.name,
+        list_price: row.list_price,
+        unit_price: row.unit_price,
+        promotion: row.promotion,
+      })),
   }
 
   return NextResponse.json(formatted)
@@ -113,9 +130,8 @@ export async function PATCH(
     )
   }
 
-  // WhatsApp notification on cancellation (fire-and-forget)
+  // Notify Paula about the cancellation once the response is on its way
   if (data.status === "cancelled" && current.status !== "cancelled") {
-    console.log("[WhatsApp] Appointment cancelled, fetching details for:", id)
     const { data: details, error: detailsError } = await supabase
       .from("appointments")
       .select(`
@@ -126,17 +142,19 @@ export async function PATCH(
       .single()
 
     if (detailsError) {
-      console.error("[WhatsApp] Details query failed:", detailsError.message)
+      console.error("[Appointments] Details query failed:", detailsError.message)
     }
 
     if (details?.client) {
       const client = details.client as unknown as { full_name: string; phone: string | null }
-      const phone = (client.phone || "").replace(/[^0-9]/g, "")
-      notifyCancelledAppointment({
-        clientName: client.full_name,
-        date: details.date,
-        time: details.start_time,
-        clientPhone: phone,
+      after(async () => {
+        const result = await notifyCancelledAppointment({
+          clientName: client.full_name,
+          date: details.date,
+          time: details.start_time,
+          clientPhone: (client.phone || "").replace(/[^0-9]/g, "") || "—",
+        })
+        await recordNotification(supabase, id, "cancelled_appointment", result)
       })
     }
   }

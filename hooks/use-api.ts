@@ -6,8 +6,18 @@ import type {
   Appointment,
   Availability,
   AvailabilityOverride,
+  NotificationLogEntry,
   Profile,
+  Promotion,
 } from '@/lib/types';
+import { compareTreatments } from '@/lib/catalog';
+import type { PromotionInput, TreatmentInput } from '@/lib/catalog-input';
+
+// Error message of a failed API call, as the API worded it
+async function apiError(res: Response, fallback: string): Promise<Error> {
+  const body = await res.json().catch(() => ({}));
+  return new Error(body.error || fallback);
+}
 
 // ---------------------------------------------------------------------------
 // Generic fetcher with auto-refresh
@@ -72,29 +82,26 @@ export function useTreatments() {
     useApiFetch<Treatment[]>('/api/treatments');
 
   const addTreatment = useCallback(
-    async (name: string) => {
+    async (input: TreatmentInput & { name: string }) => {
       const res = await fetch('/api/treatments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name }),
+        body: JSON.stringify(input),
       });
-      if (!res.ok) throw new Error('Failed to create treatment');
+      if (!res.ok) throw await apiError(res, 'No se pudo crear el tratamiento');
       await refetch();
     },
     [refetch],
   );
 
   const updateTreatment = useCallback(
-    async (
-      id: string,
-      updates: Partial<Pick<Treatment, 'name' | 'is_active'>>,
-    ) => {
+    async (id: string, updates: TreatmentInput) => {
       const res = await fetch(`/api/treatments/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updates),
       });
-      if (!res.ok) throw new Error('Failed to update treatment');
+      if (!res.ok) throw await apiError(res, 'No se pudo guardar el tratamiento');
       await refetch();
     },
     [refetch],
@@ -103,19 +110,17 @@ export function useTreatments() {
   const deleteTreatment = useCallback(
     async (id: string) => {
       const res = await fetch(`/api/treatments/${id}`, { method: 'DELETE' });
-      if (!res.ok) throw new Error('Failed to delete treatment');
+      if (!res.ok) throw await apiError(res, 'No se pudo eliminar el tratamiento');
       await refetch();
     },
     [refetch],
   );
 
+  const treatments = (data ?? []).slice().sort(compareTreatments);
+
   return {
-    treatments: (data ?? [])
-      .slice()
-      .sort((a, b) => a.name.localeCompare(b.name)),
-    activeTreatments: (data ?? [])
-      .filter((t) => t.is_active)
-      .sort((a, b) => a.name.localeCompare(b.name)),
+    treatments,
+    activeTreatments: treatments.filter((t) => t.is_active),
     loading,
     error,
     refetch,
@@ -123,6 +128,70 @@ export function useTreatments() {
     updateTreatment,
     deleteTreatment,
   };
+}
+
+// ---------------------------------------------------------------------------
+// Promotions
+// ---------------------------------------------------------------------------
+
+export function usePromotions() {
+  const { data, loading, error, refetch } =
+    useApiFetch<Promotion[]>('/api/promotions');
+
+  const addPromotion = useCallback(
+    async (input: PromotionInput) => {
+      const res = await fetch('/api/promotions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(input),
+      });
+      if (!res.ok) throw await apiError(res, 'No se pudo crear la promo');
+      await refetch();
+    },
+    [refetch],
+  );
+
+  const updatePromotion = useCallback(
+    async (id: string, input: PromotionInput | { is_active: boolean }) => {
+      const res = await fetch(`/api/promotions/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(input),
+      });
+      if (!res.ok) throw await apiError(res, 'No se pudo guardar la promo');
+      await refetch();
+    },
+    [refetch],
+  );
+
+  const deletePromotion = useCallback(
+    async (id: string) => {
+      const res = await fetch(`/api/promotions/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw await apiError(res, 'No se pudo eliminar la promo');
+      await refetch();
+    },
+    [refetch],
+  );
+
+  return {
+    promotions: data ?? [],
+    loading,
+    error,
+    refetch,
+    addPromotion,
+    updatePromotion,
+    deletePromotion,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// WhatsApp notices to the admin
+// ---------------------------------------------------------------------------
+
+export function useNotificationLog() {
+  const { data, loading, error } =
+    useApiFetch<NotificationLogEntry[]>('/api/notifications');
+  return { notifications: data ?? [], loading, error };
 }
 
 // ---------------------------------------------------------------------------

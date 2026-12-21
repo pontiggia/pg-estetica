@@ -455,7 +455,7 @@ export default function CalendarioPage() {
 
         {/* WEEK VIEW */}
         {view === 'week' && (
-          <div className="overflow-x-auto rounded-lg border bg-card shadow-sm">
+          <div className="overflow-x-auto rounded-lg border bg-card shadow-xs">
             <div className="min-w-[800px]">
               <div className="grid grid-cols-[72px_repeat(7,1fr)] border-b">
                 <div className="border-r bg-muted/30 px-2 py-3" />
@@ -553,12 +553,12 @@ export default function CalendarioPage() {
                         key={`${dateStr}-${slot}`}
                         className={cn(
                           'group relative min-h-[56px] border-r p-1 last:border-r-0',
-                          isToday && 'bg-primary/[0.02]',
-                          dayBlocked && 'bg-destructive/[0.04]',
+                          isToday && 'bg-primary/2',
+                          dayBlocked && 'bg-destructive/4',
                           !isActive && 'bg-muted/30',
                           (slotBlocked || blockedByOverlap) &&
                             !dayBlocked &&
-                            'bg-destructive/[0.06]',
+                            'bg-destructive/6',
                         )}
                       >
                         {appt ? (
@@ -623,7 +623,7 @@ export default function CalendarioPage() {
 
         {/* MONTH VIEW */}
         {view === 'month' && (
-          <div className="rounded-lg border bg-card shadow-sm">
+          <div className="rounded-lg border bg-card shadow-xs">
             <div className="grid grid-cols-7 border-b text-center">
               {['Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab', 'Dom'].map((d) => (
                 <div
@@ -651,7 +651,7 @@ export default function CalendarioPage() {
                       i % 7 === 6 && 'border-r-0',
                       inMonth ? 'bg-card' : 'bg-muted/20',
                       isToday && 'ring-2 ring-inset ring-primary/20',
-                      dayBlocked && 'bg-destructive/[0.04]',
+                      dayBlocked && 'bg-destructive/4',
                     )}
                   >
                     <div className="mb-1 flex items-center justify-between">
@@ -997,7 +997,7 @@ export default function CalendarioPage() {
                 value={blockReason}
                 onChange={(e) => setBlockReason(e.target.value)}
                 placeholder="Ej: Feriado, turno personal..."
-                className="w-full rounded-lg border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                className="w-full rounded-lg border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"
               />
             </div>
           </div>

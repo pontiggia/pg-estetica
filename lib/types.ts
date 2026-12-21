@@ -13,12 +13,60 @@ export interface Profile {
   updated_at: string
 }
 
+export type TreatmentCategory = "facial" | "corporal" | "packs" | "otros"
+
 export interface Treatment {
   id: string
   name: string
   is_active: boolean
+  category: TreatmentCategory
+  description: string | null
+  /** Pesos. null = "a consultar" */
+  price: number | null
+  /** Short text shown next to the price, e.g. "Pack x8 sesiones" */
+  price_note: string | null
+  sort_order: number
   created_at: string
   updated_at: string
+}
+
+export type PromotionKind = "fixed_price" | "percent" | "amount"
+
+export interface Promotion {
+  id: string
+  title: string
+  description: string | null
+  kind: PromotionKind
+  value: number
+  /** Every treatment with a price, except packs */
+  applies_to_all: boolean
+  /** Appointment dates the promo is valid for (inclusive, yyyy-MM-dd) */
+  starts_on: string | null
+  ends_on: string | null
+  is_active: boolean
+  is_featured: boolean
+  /** Only meaningful when applies_to_all is false */
+  treatment_ids: string[]
+  created_at: string
+  updated_at: string
+}
+
+/** A treatment as it was booked: name plus the price it was booked with */
+export interface BookedTreatment {
+  id: string
+  name: string
+  list_price: number | null
+  unit_price: number | null
+  promotion: { id: string; title: string } | null
+}
+
+export interface NotificationLogEntry {
+  id: string
+  appointment_id: string | null
+  kind: "new_appointment" | "cancelled_appointment"
+  ok: boolean
+  error: string | null
+  created_at: string
 }
 
 export interface Appointment {
@@ -33,7 +81,7 @@ export interface Appointment {
   created_at: string
   updated_at: string
   client?: Profile
-  treatments?: Treatment[]
+  treatments?: BookedTreatment[]
 }
 
 export interface AppointmentTreatment {

@@ -26,6 +26,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
+import { formatPrice } from '@/lib/catalog';
 import { cn } from '@/lib/utils';
 import {
   Dialog,
@@ -273,7 +274,7 @@ export default function ClientesPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Buscar cliente..."
-                className="w-full rounded-lg border bg-card py-2 pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring sm:w-56"
+                className="w-full rounded-lg border bg-card py-2 pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring sm:w-56"
               />
             </div>
             <Button
@@ -310,7 +311,7 @@ export default function ClientesPage() {
           {filteredClients.map((c) => (
             <div
               key={c.id}
-              className="flex flex-col gap-3 rounded-lg border bg-card p-4 shadow-sm"
+              className="flex flex-col gap-3 rounded-lg border bg-card p-4 shadow-xs"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -542,7 +543,7 @@ export default function ClientesPage() {
               <select
                 value={apptClientId}
                 onChange={(e) => setApptClientId(e.target.value)}
-                className="w-full appearance-none rounded-lg border bg-card px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                className="w-full appearance-none rounded-lg border bg-card px-3 py-2 text-sm text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"
               >
                 <option value="">Seleccionar cliente...</option>
                 {clients.map((c) => (
@@ -623,9 +624,14 @@ export default function ClientesPage() {
                       checked={apptTreatments.includes(t.id)}
                       onCheckedChange={() => toggleApptTreatment(t.id)}
                     />
-                    <span className="font-medium text-foreground">
+                    <span className="min-w-0 flex-1 font-medium text-foreground">
                       {t.name}
                     </span>
+                    {t.price != null && (
+                      <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                        {formatPrice(t.price)}
+                      </span>
+                    )}
                   </label>
                 ))}
               </div>

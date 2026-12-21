@@ -1,24 +1,43 @@
 'use client';
 
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { createClient } from '@/lib/supabase/client';
-import { Button } from '@/components/ui/button';
 import { Loader2 } from 'lucide-react';
+import { createClient } from '@/lib/supabase/client';
+import {
+  NEXT_COOKIE,
+  NEXT_COOKIE_MAX_AGE,
+  safeNextPath,
+} from '@/lib/auth-redirect';
+import { track } from '@/lib/analytics';
+import { Button } from '@/components/ui/button';
+
+// Google refuses to sign in inside the browsers embedded in these apps
+const IN_APP_BROWSER = /Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok/i;
 
 function LoginContent() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [inAppBrowser, setInAppBrowser] = useState(false);
   const searchParams = useSearchParams();
   const authError = searchParams.get('error');
+  const next = safeNextPath(searchParams.get('next'));
+
+  useEffect(() => {
+    setInAppBrowser(IN_APP_BROWSER.test(navigator.userAgent));
+  }, []);
 
   const handleGoogleLogin = async () => {
     setLoading(true);
     setError(null);
-    const supabase = createClient();
 
+    // Remember where to go after Google sends the patient back
+    document.cookie = `${NEXT_COOKIE}=${encodeURIComponent(next)}; path=/; max-age=${NEXT_COOKIE_MAX_AGE}; samesite=lax`;
+    track('login_start', { method: 'google' });
+
+    const supabase = createClient();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
@@ -33,46 +52,54 @@ function LoginContent() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4">
-      <div className="w-full max-w-sm space-y-8">
-        {/* Logo */}
-        <div className="flex flex-col items-center gap-4">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-blue-pale px-4 py-10">
+      <div className="w-full max-w-sm border border-border bg-card px-7 py-10 shadow-soft">
+        <div className="flex flex-col items-center text-center">
           <Image
-            src="/images/pg_vertical_logo.png"
-            alt="Paula Guerendiain - Estetica Integral"
-            width={160}
-            height={160}
-            className="h-32 w-auto mix-blend-multiply"
+            src="/images/logo-paula-celeste.png"
+            alt="Paula Guerendiain - Estética Integral"
+            width={232}
+            height={153}
+            className="h-24 w-auto mix-blend-multiply"
             priority
           />
-          <div className="text-center">
-            <h1 className="font-serif text-2xl text-foreground">
-              Iniciar sesion
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Ingresa con tu cuenta de Google para reservar turnos
-            </p>
-          </div>
+          <p className="eyebrow mt-6">Turnos online</p>
+          <h1 className="mt-3 font-serif text-3xl leading-tight text-foreground">
+            Ingresá para reservar
+          </h1>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+            Usamos tu cuenta de Google para guardar tus turnos.
+          </p>
         </div>
 
-        {/* Error messages */}
         {(error || authError) && (
-          <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-center text-sm text-destructive">
-            {error || 'Hubo un problema al iniciar sesion. Intenta de nuevo.'}
+          <div
+            role="alert"
+            className="mt-6 border border-destructive/30 bg-destructive/10 px-4 py-3 text-center text-sm text-destructive"
+          >
+            {error || 'No pudimos iniciar sesión. Probá de nuevo.'}
           </div>
         )}
 
-        {/* Google Sign In */}
+        {inAppBrowser && (
+          <div className="mt-6 border border-warning/40 bg-warning/10 px-4 py-3 text-sm leading-relaxed text-foreground">
+            Estás en el navegador de una app (por ejemplo Instagram) y Google
+            no permite ingresar desde ahí. Tocá los tres puntos y elegí{' '}
+            <strong>Abrir en el navegador</strong>.
+          </div>
+        )}
+
         <Button
           onClick={handleGoogleLogin}
           disabled={loading}
           variant="outline"
-          className="w-full gap-3 py-6 text-base font-medium"
+          size="lg"
+          className="mt-8 w-full gap-3"
         >
           {loading ? (
             <Loader2 className="h-5 w-5 animate-spin" />
           ) : (
-            <svg className="h-5 w-5" viewBox="0 0 24 24">
+            <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
               <path
                 d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"
                 fill="#4285F4"
@@ -94,11 +121,10 @@ function LoginContent() {
           Continuar con Google
         </Button>
 
-        {/* Back link */}
-        <div className="text-center">
+        <div className="mt-6 text-center">
           <Link
             href="/"
-            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+            className="text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
           >
             Volver al inicio
           </Link>
@@ -112,8 +138,8 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <div className="flex min-h-screen items-center justify-center bg-blue-pale">
+          <Loader2 className="h-8 w-8 animate-spin text-brand" />
         </div>
       }
     >
