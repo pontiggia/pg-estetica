@@ -102,7 +102,7 @@ export function buildStructuredData(
         "@type": "Person",
         "@id": PERSON_ID,
         name: SITE.owner,
-        jobTitle: "Especialista en estética y cuidado de la piel",
+        jobTitle: "Dermatocosmiatra",
         description:
           "Se dedica profesionalmente a la estética y al cuidado integral de la piel desde 2012.",
         image: `${SITE.url}/images/paula-retrato-sin-reflejos.png`,

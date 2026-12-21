@@ -63,7 +63,7 @@ export function buildFaq(data: Pick<LandingData, "facial" | "corporal" | "hours"
     },
     {
       question: "¿Quién realiza los tratamientos?",
-      answer: `${SITE.owner}, que se dedica profesionalmente a la estética y al cuidado integral de la piel desde 2012. Se formó en cursos de la Asociación Argentina de Dermatología y en el Hospital Ramos Mejía, fue docente de Cosmetología en Prodermic y actualmente cursa Dermatocosmiatría en la Academia Iberoamericana, con aval de la Universidad de Buenos Aires.`,
+      answer: `${SITE.owner}, dermatocosmiatra, que se dedica profesionalmente a la estética y al cuidado integral de la piel desde 2012. Se formó en cursos de la Asociación Argentina de Dermatología y en el Hospital Ramos Mejía, fue docente de Cosmetología en Prodermic y completó su formación en Dermatocosmiatría en la Academia Iberoamericana.`,
     },
   ]
 }
